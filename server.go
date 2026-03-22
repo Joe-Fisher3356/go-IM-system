@@ -9,6 +9,10 @@ import (
 	"time"
 )
 
+const (
+	SIGNOUT_TIMEOUT time.Duration = 60 * time.Second
+)
+
 type Server struct {
 	Ip   string
 	Port int
@@ -103,7 +107,7 @@ func (this *Server) Handler(conn net.Conn) {
 		case <-isLive:
 			// Don't need write any code here, just update the timer  case below
 
-		case <-time.After(time.Second * 10):
+		case <-time.After(SIGNOUT_TIMEOUT):
 			// Exit after timeout
 			user.SendMsg("You have been signed out due to a timeout.")
 

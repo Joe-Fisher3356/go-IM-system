@@ -94,6 +94,32 @@ func (this *User) DoMessage(msg string) {
 			this.Name = newName
 			this.SendMsg("You have changed user name: " + this.Name + "\n")
 		}
+	} else if len(msg) > 4 && msg[:3] == "to|" {
+		// format: to|user.Name|message
+
+		// 1.Get another user name
+		remoteName := strings.Split(msg, "|")[1]
+
+		if remoteName == "" {
+			this.SendMsg("Message format is incorrect, please use 'to|username|message'\n")
+			return
+		}
+
+		// 2.Get User by user.Name
+		remoteUser, ok := this.server.OnlineMap[remoteName]
+		if !ok {
+			this.SendMsg("This user does not exist\n")
+			return
+		}
+
+		// 3.Get message content and send it to another user
+		content := strings.Split(msg, "|")[2]
+		if content == "" {
+			this.SendMsg("No content, please retry with 'to|username|message'\n")
+			return
+		}
+		newMsg := "[" + this.Name + "]" + " said: " + content
+		remoteUser.SendMsg(newMsg)
 	} else {
 		this.server.Broadcast(this, msg)
 	}
