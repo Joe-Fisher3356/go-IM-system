@@ -2,6 +2,7 @@ package main
 
 import (
 	"fmt"
+	"io"
 	"net"
 	"sync"
 )
@@ -56,15 +57,36 @@ func (this *Server) Handler(conn net.Conn) {
 
 	defer conn.Close()
 
-	user := NewUser(conn)
+	user := NewUser(conn, this)
 
-	// user is online, add new user into OnlineMap
-	this.mapLock.Lock()
-	this.OnlineMap[user.Name] = user
-	this.mapLock.Unlock()
+	// handle user online business
+	user.Online()
 
-	// broadcast  user is online notification
-	this.Broadcast(user, " Is online")
+	// receive client message
+	go func() {
+		buf := make([]byte, 4096)
+		for {
+			n, err := conn.Read(buf)
+
+			if n == 0 {
+				// handle user offline business
+				user.Offline()
+				return
+			}
+
+			if err != nil && err != io.EOF {
+				fmt.Println("Conn read err: ", err)
+				return
+			}
+
+			// extract message , remove "\n"
+			msg := string(buf[:n-1])
+
+			// handle user message business
+			user.DoMessage(msg)
+		}
+
+	}()
 
 	// It blocks the current Goroutine indefinitely.
 	select {}
