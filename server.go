@@ -21,8 +21,12 @@ func NewServer(ip string, port int) *Server {
 
 
 func (this *Server)Handler(conn net.Conn){
+	
+    defer conn.Close()
 	// handle something in current connection
-	fmt.Println("Connection established")
+	conn.Write([]byte("Hello from Go Server!\n"))
+  
+	fmt.Println("Connection established with:", conn.RemoteAddr().String())
 }
 
 
@@ -56,7 +60,3 @@ func (this *Server) Start() {
 }
 
 
-
-func main() {
-
-}
