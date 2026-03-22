@@ -57,6 +57,24 @@ func (this *User) Offline() {
 	this.server.Broadcast(this, " Is Offline")
 }
 
+// Send message to client of current user
+func (this *User) SendMsg(msg string) {
+	this.conn.Write([]byte(msg))
+}
+
 func (this *User) DoMessage(msg string) {
-	this.server.Broadcast(this, msg)
+	if msg == "who" {
+		// get online user list
+		this.server.mapLock.Lock()
+
+		for _, user := range this.server.OnlineMap {
+			onlineMsg := "[" + user.Addr + "]" + user.Name + " is online\n"
+			this.SendMsg(onlineMsg)
+		}
+		this.server.mapLock.Unlock()
+
+	} else {
+		this.server.Broadcast(this, msg)
+	}
+
 }
