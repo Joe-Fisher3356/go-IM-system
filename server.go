@@ -68,6 +68,7 @@ func (this *Server) Handler(conn net.Conn) {
 		for {
 			n, err := conn.Read(buf)
 
+			// If n is 0, it means the client has closed the connection
 			if n == 0 {
 				// handle user offline business
 				user.Offline()

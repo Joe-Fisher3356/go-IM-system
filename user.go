@@ -2,6 +2,7 @@ package main
 
 import (
 	"net"
+	"strings"
 )
 
 type User struct {
@@ -73,6 +74,26 @@ func (this *User) DoMessage(msg string) {
 		}
 		this.server.mapLock.Unlock()
 
+	} else if len(msg) > 7 && msg[:7] == "rename|" {
+		// format:  rename|newName
+		newName := strings.Split(msg, "|")[1]
+
+		// Update user name
+		// First check if new name exists
+		_, ok := this.server.OnlineMap[newName]
+		if ok {
+			this.SendMsg("The new user name is already being used\n")
+		} else {
+			this.server.mapLock.Lock()
+			// delete the old key value
+			delete(this.server.OnlineMap, this.Name)
+			// insert the new key value
+			this.server.OnlineMap[newName] = this
+			this.server.mapLock.Unlock()
+			// also update new name in User
+			this.Name = newName
+			this.SendMsg("You have changed user name: " + this.Name + "\n")
+		}
 	} else {
 		this.server.Broadcast(this, msg)
 	}
