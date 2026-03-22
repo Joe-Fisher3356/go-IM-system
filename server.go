@@ -4,7 +4,9 @@ import (
 	"fmt"
 	"io"
 	"net"
+	"runtime"
 	"sync"
+	"time"
 )
 
 type Server struct {
@@ -62,6 +64,9 @@ func (this *Server) Handler(conn net.Conn) {
 	// handle user online business
 	user.Online()
 
+	//Listen to user active channel
+	isLive := make(chan bool)
+
 	// receive client message
 	go func() {
 		buf := make([]byte, 4096)
@@ -85,12 +90,33 @@ func (this *Server) Handler(conn net.Conn) {
 
 			// handle user message business
 			user.DoMessage(msg)
+
+			// user is active
+			isLive <- true
 		}
 
 	}()
 
 	// It blocks the current Goroutine indefinitely.
-	select {}
+	for {
+		select {
+		case <-isLive:
+			// Don't need write any code here, just update the timer  case below
+
+		case <-time.After(time.Second * 10):
+			// Exit after timeout
+			user.SendMsg("You have been signed out due to a timeout.")
+
+			// delete user msg channel
+			close(user.C)
+
+			//close connection
+			conn.Close()
+
+			//Exit from current handler
+			runtime.Goexit()
+		}
+	}
 
 }
 
