@@ -10,7 +10,7 @@ import (
 )
 
 const (
-	SIGNOUT_TIMEOUT time.Duration = 60 * time.Second
+	SIGNOUT_TIMEOUT time.Duration = 300 * time.Second
 )
 
 type Server struct {
@@ -38,6 +38,7 @@ func NewServer(ip string, port int) *Server {
 
 // Goroutine: Listening on Server Message, dispatch to all online  users
 func (this *Server) ListenMessage() {
+	fmt.Println("Server Listen on ", this.Ip, ":", this.Port)
 	for {
 		msg := <-this.Message
 
